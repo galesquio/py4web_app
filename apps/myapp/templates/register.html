@@ -1,0 +1,43 @@
+[[extend 'layout.html']]
+
+<div class="card form-card">
+  <h2>Register as a member</h2>
+
+  [[if error:]]
+  <div class="flash flash-error">[[=error]]</div>
+  [[pass]]
+
+  <form method="post" action="[[=URL('register')]]" class="form">
+    <div class="field">
+      <label>First name</label>
+      <input type="text" name="first_name" required>
+    </div>
+    <div class="field">
+      <label>Last name</label>
+      <input type="text" name="last_name" required>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" name="email" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" required>
+    </div>
+    <div class="field">
+      <label>Sponsor code (optional)</label>
+      <input type="text" name="sponsor" value="[[=sponsor_code]]">
+    </div>
+    <div class="field">
+      <label>Preferred leg (optional)</label>
+      <select name="leg">
+        <option value="">Auto</option>
+        <option value="LEFT" [[if leg == 'LEFT':]]selected[[pass]]>Left</option>
+        <option value="RIGHT" [[if leg == 'RIGHT':]]selected[[pass]]>Right</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+  </form>
+
+  <p class="muted small">Already a member? <a href="[[=URL('login')]]">Log in</a></p>
+</div>

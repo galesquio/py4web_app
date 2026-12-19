@@ -1,0 +1,41 @@
+[[extend 'layout.html']]
+
+<h2>Wallet</h2>
+
+<div class="card stat-card">
+  <div class="stat-label">Available balance</div>
+  <div class="stat-value">$[[=balance]]</div>
+</div>
+
+<div class="card">
+  <h3>Commission breakdown</h3>
+  [[if breakdown:]]
+  <table class="table">
+    <tr><th>Type</th><th>Amount</th></tr>
+    [[for type, amount in breakdown.items():]]
+    <tr><td>[[=type]]</td><td>$[[=amount]]</td></tr>
+    [[pass]]
+  </table>
+  [[else:]]
+  <p class="muted">No earnings yet.</p>
+  [[pass]]
+</div>
+
+<div class="card">
+  <h3>Ledger history</h3>
+  [[if ledger:]]
+  <table class="table">
+    <tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr>
+    [[for entry in ledger:]]
+    <tr>
+      <td>[[=entry.created_on]]</td>
+      <td>[[=entry.entry_type]]</td>
+      <td>[[=entry.description or '']]</td>
+      <td class="[[='pos' if entry.amount >= 0 else 'neg']]">[[=entry.amount]]</td>
+    </tr>
+    [[pass]]
+  </table>
+  [[else:]]
+  <p class="muted">No transactions yet.</p>
+  [[pass]]
+</div>

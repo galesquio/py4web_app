@@ -1,10 +1,14 @@
 [[extend 'layout.html']]
 
-<section class="hero">
-  <h2>Hello from [[=name]]</h2>
-  <p>A random name from the database.</p>
+<section class="hero hero-center">
+  <h1>Beauty Direct</h1>
+  <p class="lead">A member-based direct-selling platform for premium beauty products,
+  powered by a volume-based Hybrid Binary compensation plan.</p>
   <p class="hero-links">
-    <a href="[[=URL('index')]]">Show another</a>
-    <a href="[[=URL('names')]]">View all names</a>
+    <a href="[[=URL('shop')]]">Shop retail</a>
+    <a href="[[=URL('register')]]">Become a member</a>
+    [[if logged_in:]]
+    <a href="[[=URL('dashboard')]]">Go to dashboard</a>
+    [[pass]]
   </p>
 </section>

@@ -1,0 +1,46 @@
+[[extend 'layout.html']]
+
+<h2>Withdrawals</h2>
+
+<div class="card">
+  <h3>Request a withdrawal</h3>
+  <p class="muted">Available balance: <strong>$[[=balance]]</strong></p>
+  <form method="post" action="[[=URL('withdrawals')]]" class="form">
+    <div class="field">
+      <label>Amount</label>
+      <input type="number" step="0.01" min="0" name="amount" required>
+    </div>
+    <div class="field">
+      <label>Payout method</label>
+      <select name="payout_method">
+        <option value="bank">Bank transfer</option>
+        <option value="gcash">GCash</option>
+        <option value="paypal">PayPal</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Account details</label>
+      <input type="text" name="account_details" placeholder="Account number / email">
+    </div>
+    <button type="submit" class="btn btn-primary">Request</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>History</h3>
+  [[if withdrawals:]]
+  <table class="table">
+    <tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+    [[for w in withdrawals:]]
+    <tr>
+      <td>[[=w.created_on]]</td>
+      <td>$[[=w.amount]]</td>
+      <td>[[=w.payout_method]]</td>
+      <td>[[=w.status]]</td>
+    </tr>
+    [[pass]]
+  </table>
+  [[else:]]
+  <p class="muted">No withdrawal requests yet.</p>
+  [[pass]]
+</div>

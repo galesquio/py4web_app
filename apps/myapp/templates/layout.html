@@ -10,9 +10,23 @@
   <canvas id="constellation" aria-hidden="true"></canvas>
   <header>
     <nav>
-      <a href="[[=URL('index')]]" class="brand">My App</a>
-      <a href="[[=URL('names')]]">Names</a>
-      <a href="[[=URL('api/ping')]]">API</a>
+      <a href="[[=URL('index')]]" class="brand">Beauty Direct</a>
+      <a href="[[=URL('shop')]]">Shop</a>
+      <a href="[[=URL('register')]]">Register</a>
+      [[if logged_in:]]
+      <a href="[[=URL('dashboard')]]">Dashboard</a>
+      <a href="[[=URL('genealogy')]]">Genealogy</a>
+      <a href="[[=URL('store')]]">Store</a>
+      <a href="[[=URL('orders')]]">Orders</a>
+      <a href="[[=URL('wallet')]]">Wallet</a>
+      <a href="[[=URL('withdrawals')]]">Withdrawals</a>
+      [[if is_admin:]]
+      <a href="[[=URL('admin/dashboard')]]">Admin</a>
+      [[pass]]
+      <a href="[[=URL('logout')]]" class="nav-auth">Logout</a>
+      [[else:]]
+      <a href="[[=URL('login')]]" class="nav-auth">Login</a>
+      [[pass]]
     </nav>
   </header>
   <main>
@@ -22,7 +36,7 @@
     [[include]]
   </main>
   <footer>
-    <p>Made with py4web</p>
+    <p>Beauty Direct &mdash; a py4web direct-selling platform</p>
   </footer>
   <script src="[[=URL('static', 'js/constellation.js')]]"></script>
 </body>

@@ -1,0 +1,45 @@
+[[extend 'layout.html']]
+
+<h2>Pairing cycle</h2>
+
+<div class="card">
+  <p class="muted">Run the daily binary pairing cycle for all eligible members.</p>
+  <form method="post" action="[[=URL('admin/pairing')]]" class="inline-form">
+    <button type="submit" name="dry_run" value="1" class="btn btn-secondary">Preview (dry run)</button>
+    <button type="submit" name="dry_run" value="0" class="btn btn-primary">Execute pairing</button>
+  </form>
+</div>
+
+[[if executed is not None:]]
+<div class="card">
+  <h3>Executed</h3>
+  <table class="table">
+    <tr><th>Member</th><th>Pairs</th><th>Bonus</th><th>Flushed BV</th></tr>
+    [[for r in executed:]]
+    [[if r.get('bonus_amount'):]]
+    <tr><td>[[=r.get('member_code','')]]</td><td>[[=r.get('pairs_paid','')]]</td><td>$[[=r.get('bonus_amount','')]]</td><td>[[=r.get('bv_flushed','')]]</td></tr>
+    [[pass]]
+    [[pass]]
+  </table>
+</div>
+[[pass]]
+
+[[if preview:]]
+<div class="card">
+  <h3>Preview</h3>
+  <table class="table">
+    <tr><th>Member</th><th>L in</th><th>R in</th><th>Pairs</th><th>Capped</th><th>Bonus</th><th>Flushed</th></tr>
+    [[for r in preview:]]
+    <tr>
+      <td>[[=r.get('member_code','')]]</td>
+      <td>[[=r.get('left_bv_in','')]]</td>
+      <td>[[=r.get('right_bv_in','')]]</td>
+      <td>[[=r.get('pairs_paid','')]]</td>
+      <td>[[=r.get('pairs_capped','')]]</td>
+      <td>$[[=r.get('bonus_amount','')]]</td>
+      <td>[[=r.get('bv_flushed','')]]</td>
+    </tr>
+    [[pass]]
+  </table>
+</div>
+[[pass]]

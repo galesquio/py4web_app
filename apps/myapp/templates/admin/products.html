@@ -1,0 +1,48 @@
+[[extend 'layout.html']]
+
+<h2>Products</h2>
+
+<div class="card">
+  <h3>[[=('Edit product' if edit else 'Add product')]]</h3>
+  <form method="post" action="[[=URL('admin/products')]]" class="form">
+    [[if edit:]]<input type="hidden" name="id" value="[[=edit.id]]">[[pass]]
+    <div class="field"><label>SKU</label><input type="text" name="sku" value="[[=edit.sku if edit else '']]" required></div>
+    <div class="field"><label>Name</label><input type="text" name="name" value="[[=edit.name if edit else '']]" required></div>
+    <div class="field"><label>Description</label><textarea name="description">[[=edit.description or '' if edit else '']]</textarea></div>
+    <div class="field-row">
+      <div class="field"><label>Retail price</label><input type="number" step="0.01" name="retail_price" value="[[=edit.retail_price if edit else '']]" required></div>
+      <div class="field"><label>Member price</label><input type="number" step="0.01" name="member_price" value="[[=edit.member_price if edit else '']]" required></div>
+      <div class="field"><label>BV</label><input type="number" step="0.01" name="bv" value="[[=edit.bv if edit else '']]" required></div>
+      <div class="field"><label>PV</label><input type="number" step="0.01" name="pv" value="[[=edit.pv if edit else '']]" required></div>
+      <div class="field"><label>Stock</label><input type="number" name="stock_qty" value="[[=edit.stock_qty if edit else '']]"></div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="is_starter_kit" [[if edit and edit.is_starter_kit:]]checked[[pass]]> Starter kit</label>
+      <label style="margin-left:1rem"><input type="checkbox" name="is_active" [[if (edit and edit.is_active) or not edit:]]checked[[pass]]> Active</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    [[if edit:]]<a href="[[=URL('admin/products')]]" class="btn btn-secondary">Cancel</a>[[pass]]
+  </form>
+</div>
+
+<table class="table">
+  <tr><th>SKU</th><th>Name</th><th>Retail</th><th>Member</th><th>BV</th><th>PV</th><th>Stock</th><th></th><th></th></tr>
+  [[for product in products:]]
+  <tr>
+    <td>[[=product.sku]]</td>
+    <td>[[=product.name]]</td>
+    <td>$[[=product.retail_price]]</td>
+    <td>$[[=product.member_price]]</td>
+    <td>[[=product.bv]]</td>
+    <td>[[=product.pv]]</td>
+    <td>[[=product.stock_qty]]</td>
+    <td><a href="[[=URL('admin/products', vars=dict(edit=product.id))]]">Edit</a></td>
+    <td>
+      <form method="post" action="[[=URL('admin/products')]]" onsubmit="return confirm('Delete?')">
+        <input type="hidden" name="delete" value="[[=product.id]]">
+        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </td>
+  </tr>
+  [[pass]]
+</table>

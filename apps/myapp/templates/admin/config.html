@@ -1,0 +1,19 @@
+[[extend 'layout.html']]
+
+<h2>Compensation configuration</h2>
+
+<div class="card">
+  <form method="post" action="[[=URL('admin/config')]]" class="form">
+    <div class="field-row">
+      <div class="field"><label>Direct referral BV %</label><input type="number" step="0.01" name="direct_referral_bv_pct" value="[[=config.direct_referral_bv_pct]]"></div>
+      <div class="field"><label>Pairing BV unit</label><input type="number" step="0.01" name="pairing_bv_unit" value="[[=config.pairing_bv_unit]]"></div>
+      <div class="field"><label>Pairing bonus per unit</label><input type="number" step="0.01" name="pairing_bonus_per_unit" value="[[=config.pairing_bonus_per_unit]]"></div>
+      <div class="field"><label>Max carry BV</label><input type="number" step="0.01" name="max_carry_bv" value="[[=config.max_carry_bv]]"></div>
+      <div class="field"><label>Min monthly PV (active)</label><input type="number" step="0.01" name="min_monthly_pv_active" value="[[=config.min_monthly_pv_active]]"></div>
+    </div>
+    <div class="field"><label>Daily pair cap by rank (JSON)</label><textarea name="daily_pair_cap_by_rank" rows="3">[[=cap_json]]</textarea></div>
+    <div class="field"><label>Matching bonus pcts (JSON list)</label><textarea name="matching_bonus_pcts_json" rows="2">[[=matching_json]]</textarea></div>
+    <div class="field"><label>Unilevel pcts (JSON list)</label><textarea name="unilevel_pcts_json" rows="2">[[=unilevel_json]]</textarea></div>
+    <button type="submit" class="btn btn-primary">Save configuration</button>
+  </form>
+</div>

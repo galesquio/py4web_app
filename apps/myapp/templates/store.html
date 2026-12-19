@@ -1,0 +1,46 @@
+[[extend 'layout.html']]
+
+<h2>Store</h2>
+<p class="muted">Member pricing. Your wallet balance: <strong>$[[=globals().get('balance', 0)]]</strong></p>
+
+<div class="grid">
+[[for product in products:]]
+  <div class="product-card card">
+    <h3>[[=product.name]]</h3>
+    <p class="muted">[[=product.description or '']]</p>
+    <div class="price">$[[=product.member_price]] <span class="muted">(member)</span></div>
+    <div class="muted small">BV [[=product.bv]] &middot; PV [[=product.pv]]</div>
+    [[if product.is_starter_kit:]]<span class="badge badge-gold">Starter Kit</span>[[pass]]
+    <form method="post" action="[[=URL('store')]]">
+      <input type="hidden" name="product_id" value="[[=product.id]]">
+      <input type="hidden" name="qty" value="1">
+      <button type="submit" class="btn btn-primary btn-block">Add to cart</button>
+    </form>
+  </div>
+[[pass]]
+</div>
+
+<div class="card">
+  <h3>Your cart</h3>
+  [[if cart_lines:]]
+  <table class="table">
+    <tr><th>Product</th><th>Qty</th><th>Line total</th></tr>
+    [[for line in cart_lines:]]
+    <tr><td>[[=line.product.name]]</td><td>[[=line.qty]]</td><td>$[[=line.line]]</td></tr>
+    [[pass]]
+    <tr class="total"><td colspan="2">Total</td><td>$[[=cart_total]]</td></tr>
+  </table>
+  <form method="post" action="[[=URL('checkout')]]" class="form">
+    <div class="field">
+      <label>Payment method</label>
+      <select name="pay_method">
+        <option value="simulated">Simulated payment</option>
+        <option value="wallet">Pay with e-wallet</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Checkout</button>
+  </form>
+  [[else:]]
+  <p class="muted">Your cart is empty.</p>
+  [[pass]]
+</div>

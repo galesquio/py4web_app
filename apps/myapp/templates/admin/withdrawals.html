@@ -1,0 +1,26 @@
+[[extend 'layout.html']]
+
+<h2>Withdrawals</h2>
+
+<table class="table">
+  <tr><th>Member</th><th>Amount</th><th>Method</th><th>Status</th><th>Action</th></tr>
+  [[for w in withdrawals:]]
+  <tr>
+    <td>[[=w.member_id]]</td>
+    <td>$[[=w.amount]]</td>
+    <td>[[=w.payout_method]]</td>
+    <td>[[=w.status]]</td>
+    <td>
+      <form method="post" action="[[=URL('admin/withdrawals')]]" class="inline-form">
+        <input type="hidden" name="wid" value="[[=w.id]]">
+        <select name="status">
+          [[for s in statuses:]]
+          <option value="[[=s]]" [[if s == w.status:]]selected[[pass]]>[[=s]]</option>
+          [[pass]]
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Set</button>
+      </form>
+    </td>
+  </tr>
+  [[pass]]
+</table>

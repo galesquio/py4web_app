@@ -1,0 +1,32 @@
+[[extend 'layout.html']]
+
+<h2>Shop</h2>
+<p class="muted">Retail prices for everyone. Have a member's referral code? Enter it to
+credit your purchase to them.</p>
+
+[[if message:]]
+<div class="flash">[[=message]]</div>
+[[pass]]
+
+<form method="get" action="[[=URL('shop')]]" class="referral-form">
+  <input type="text" name="referral" placeholder="Referral member code (optional)" value="[[=globals().get('referral', '')]]">
+  <button type="submit" class="btn btn-secondary">Apply</button>
+</form>
+
+<div class="grid">
+[[for product in products:]]
+  <div class="product-card card">
+    <h3>[[=product.name]]</h3>
+    <p class="muted">[[=product.description or '']]</p>
+    <div class="price">$[[=product.retail_price]] <span class="muted">(retail)</span></div>
+    <div class="muted small">BV [[=product.bv]] &middot; PV [[=product.pv]]</div>
+    [[if product.is_starter_kit:]]<span class="badge badge-gold">Starter Kit</span>[[pass]]
+    <form method="post" action="[[=URL('shop')]]">
+      <input type="hidden" name="product_id" value="[[=product.id]]">
+      <input type="hidden" name="referral" value="[[=globals().get('referral', '')]]">
+      <input type="hidden" name="qty" value="1">
+      <button type="submit" class="btn btn-primary btn-block">Buy now</button>
+    </form>
+  </div>
+[[pass]]
+</div>

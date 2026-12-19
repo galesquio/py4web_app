@@ -1,0 +1,27 @@
+[[extend 'layout.html']]
+
+<h2>Orders</h2>
+
+<table class="table">
+  <tr><th>Order no</th><th>Type</th><th>Amount</th><th>BV</th><th>Status</th><th>Change status</th></tr>
+  [[for order in orders:]]
+  <tr>
+    <td>[[=order.order_no]]</td>
+    <td>[[=order.order_type]]</td>
+    <td>$[[=order.total_amount]]</td>
+    <td>[[=order.total_bv]]</td>
+    <td>[[=order.status]]</td>
+    <td>
+      <form method="post" action="[[=URL('admin/orders')]]" class="inline-form">
+        <input type="hidden" name="order_id" value="[[=order.id]]">
+        <select name="status">
+          [[for s in statuses:]]
+          <option value="[[=s]]" [[if s == order.status:]]selected[[pass]]>[[=s]]</option>
+          [[pass]]
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Set</button>
+      </form>
+    </td>
+  </tr>
+  [[pass]]
+</table>

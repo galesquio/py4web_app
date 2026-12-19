@@ -1,0 +1,24 @@
+[[extend 'layout.html']]
+
+<h2>Orders</h2>
+
+[[if orders:]]
+<table class="table">
+  <tr>
+    <th>Order no</th><th>Type</th><th>Amount</th><th>BV</th><th>PV</th><th>Status</th><th>Date</th>
+  </tr>
+  [[for order in orders:]]
+  <tr>
+    <td>[[=order.order_no]]</td>
+    <td>[[=order.order_type]]</td>
+    <td>$[[=order.total_amount]]</td>
+    <td>[[=order.total_bv]]</td>
+    <td>[[=order.total_pv]]</td>
+    <td>[[=order.status]]</td>
+    <td>[[=order.created_on]]</td>
+  </tr>
+  [[pass]]
+</table>
+[[else:]]
+<p class="muted">No orders yet. Visit the <a href="[[=URL('store')]]">store</a>.</p>
+[[pass]]

@@ -1,0 +1,32 @@
+[[extend 'layout.html']]
+
+<h2>Genealogy</h2>
+
+<div class="tabs">
+  <button id="tab-tree" class="tab active">Binary Tree</button>
+  <button id="tab-lineage" class="tab">Sponsor Lineage</button>
+</div>
+
+<div class="search-bar">
+  <input id="genealogy-search" placeholder="Search downline by code or name...">
+  <button id="search-btn" class="btn btn-secondary">Search</button>
+</div>
+<div id="search-results" class="search-results" style="display:none"></div>
+
+<div id="tree-controls" class="tree-controls">
+  <button id="btn-up" class="btn btn-secondary btn-sm">Go Up</button>
+  <button id="btn-reset" class="btn btn-secondary btn-sm">Reset to Me</button>
+</div>
+
+<div id="genealogy-tree" class="tree"></div>
+
+<script>
+  window.__treeData = [[=tree_json]];
+  window.__lineageData = [[=lineage_json]];
+  window.__rootMemberId = [[=member.id]];
+  window.__apiTree = "[[=URL('genealogy/api/tree')]]";
+  window.__apiLineage = "[[=URL('genealogy/api/lineage')]]";
+  window.__apiSearch = "[[=URL('genealogy/api/search')]]";
+  window.__registerBase = "[[=URL('register')]]";
+</script>
+<script src="[[=URL('static', 'js/genealogy.js')]]"></script>
