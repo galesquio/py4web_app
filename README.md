@@ -83,3 +83,30 @@ mysql://<you>:<db-password>@<you>.mysql.pythonanywhere-services.com/<you>$defaul
 
 and reload. Set `MYAPP_SESSION_SECRET` to a long random string for production
 (the current default is a placeholder).
+
+### Admin dashboard (web2py "admin" equivalent)
+
+The `_dashboard` app gives a web admin interface at `/_dashboard` (error
+tickets, app management, an in-browser file editor, and a database admin —
+`/dbadmin` — that is the equivalent of web2py's `appadmin`).
+
+It is **disabled by default**. To enable it, set these two environment
+variables before the app starts (for PythonAnywhere, put them at the top of
+your WSGI file):
+
+```python
+os.environ["PY4WEB_DASHBOARD_MODE"] = "full"    # or "readonly"
+os.environ["PY4WEB_PASSWORD_FILE"] = "/home/<you>/py4web_app/password.txt"
+```
+
+Then create the password file (it stores only a hash):
+
+```bash
+cd ~/py4web_app
+~/.virtualenvs/py4web_env/bin/py4web set_password --password_file password.txt
+```
+
+Reload and visit `https://<you>.pythonanywhere.com/_dashboard`. The database
+admin for the `task` table is at
+`/_dashboard/dbadmin/myapp/db/task`. Use a strong password — this exposes
+file editing and full database access, so keep it locked down.
