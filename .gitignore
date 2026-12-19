@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Local databases and secrets
+apps/*/databases/
+apps/*/private/
+apps/*/.service/
+.env
+password.txt
+session.secret
+*.sqlite
+*.db

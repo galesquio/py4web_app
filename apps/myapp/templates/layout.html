@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[[=title]]</title>
+  <link rel="stylesheet" href="[[=URL('static', 'css/myapp.css')]]">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="[[=URL('index')]]" class="brand">My App</a>
+      <a href="[[=URL('tasks')]]">Tasks</a>
+      <a href="[[=URL('api/ping')]]">API</a>
+    </nav>
+  </header>
+  <main>
+    [[if globals().get('flash'):]]
+    <div class="flash">[[=globals().get('flash', {}).get('message', '')]]</div>
+    [[pass]]
+    [[include]]
+  </main>
+  <footer>
+    <p>Made with py4web</p>
+  </footer>
+</body>
+</html>
