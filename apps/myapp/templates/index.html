@@ -1,9 +1,10 @@
 [[extend 'layout.html']]
 
 <section class="hero">
-  <h2>[[=message]]</h2>
-  <p>
-    Your py4web app is running. Edit
-    <code>apps/myapp/controllers.py</code> to get started.
+  <h2>Hello from [[=name]]</h2>
+  <p>A random name from the database.</p>
+  <p class="hero-links">
+    <a href="[[=URL('index')]]">Show another</a>
+    <a href="[[=URL('names')]]">View all names</a>
   </p>
 </section>

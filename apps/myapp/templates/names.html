@@ -1,0 +1,14 @@
+[[extend 'layout.html']]
+
+<h2>[[=title]]</h2>
+
+<form method="post" action="[[=URL('names')]]" class="add-task">
+  <input type="text" name="name" placeholder="Add a name..." required>
+  <button type="submit">Add</button>
+</form>
+
+<ul class="tasks">
+[[for person in people:]]
+  <li>[[=person.name]]</li>
+[[pass]]
+</ul>
