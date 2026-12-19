@@ -1,7 +1,8 @@
 /**
  * Cosmic constellation background.
- * Drifting star particles that link into constellation lines, with a soft
- * "nebula" glow, twinkling, and a gentle gravitational pull toward the cursor.
+ * Drifting, twinkling star particles linked by constellation lines.
+ * The cursor repels nearby stars (they get pushed out of the way) and
+ * draws constellation lines toward itself. Occasional shooting stars.
  */
 (function () {
   'use strict';
@@ -11,16 +12,17 @@
 
   var ctx = canvas.getContext('2d');
   var particles = [];
+  var shootingStars = [];
   var width = 0;
   var height = 0;
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Tunables
-  var MAX_PARTICLES = 200;
-  var DENSITY = 0.00011;          // particles per pixel, capped by MAX_PARTICLES
-  var LINK_DIST = 150;            // px between connected particles
-  var BASE_SPEED = 0.22;
-  var MOUSE_RADIUS = 180;         // cursor link / attraction radius
+  var MAX_PARTICLES = 220;
+  var DENSITY = 0.00013;        // particles per pixel (capped by MAX_PARTICLES)
+  var LINK_DIST = 150;          // px between connected particles
+  var BASE_SPEED = 0.45;        // visible drift
+  var MOUSE_RADIUS = 170;       // cursor repel / link radius
+  var REPEL = 3.5;              // px/frame push at the very center of the cursor
 
   var mouse = { x: -9999, y: -9999, active: false };
 
@@ -30,15 +32,15 @@
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * BASE_SPEED,
       vy: (Math.random() - 0.5) * BASE_SPEED,
-      r: Math.random() * 1.7 + 0.4,
+      r: Math.random() * 1.8 + 0.5,
       phase: Math.random() * Math.PI * 2,
-      twinkle: Math.random() * 0.035 + 0.012
+      twinkle: Math.random() * 0.06 + 0.02
     };
   }
 
   function buildParticles() {
-    var target = Math.min(MAX_PARTICLES, Math.floor(width * height * DENSITY));
     particles = [];
+    var target = Math.min(MAX_PARTICLES, Math.floor(width * height * DENSITY));
     for (var i = 0; i < target; i++) {
       particles.push(makeParticle());
     }
@@ -50,12 +52,23 @@
     buildParticles();
   }
 
+  function spawnShootingStar() {
+    var fromLeft = Math.random() < 0.5;
+    shootingStars.push({
+      x: fromLeft ? Math.random() * width * 0.4 : Math.random() * width * 0.6 + width * 0.4,
+      y: Math.random() * height * 0.4,
+      vx: (fromLeft ? 1 : -1) * (Math.random() * 5 + 4),
+      vy: Math.random() * 2.5 + 1.5,
+      life: 1
+    });
+  }
+
   function draw() {
     ctx.clearRect(0, 0, width, height);
 
-    var i, j, p, q;
+    var i, p, q;
 
-    // Update and draw each particle (with twinkle).
+    // --- Particles: drift, repel from cursor, twinkle, draw ---
     for (i = 0; i < particles.length; i++) {
       p = particles[i];
 
@@ -63,68 +76,61 @@
       p.y += p.vy;
       p.phase += p.twinkle;
 
-      // Gentle attraction toward the cursor.
+      // Push stars away from the cursor (position-based, smooth).
       if (mouse.active) {
-        var dxm = mouse.x - p.x;
-        var dym = mouse.y - p.y;
-        var dm = dxm * dxm + dym * dym;
-        if (dm < MOUSE_RADIUS * MOUSE_RADIUS && dm > 1) {
-          var dist = Math.sqrt(dm);
-          var force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS;
-          p.vx += (dxm / dist) * force * 0.02;
-          p.vy += (dym / dist) * force * 0.02;
+        var dx = p.x - mouse.x;
+        var dy = p.y - mouse.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < MOUSE_RADIUS * MOUSE_RADIUS && d2 > 0.01) {
+          var d = Math.sqrt(d2);
+          var force = (MOUSE_RADIUS - d) / MOUSE_RADIUS; // 1 center -> 0 edge
+          p.x += (dx / d) * force * REPEL;
+          p.y += (dy / d) * force * REPEL;
         }
       }
 
-      // Clamp speed so particles don't run away.
-      var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-      var maxSp = BASE_SPEED * 2.2;
-      if (sp > maxSp) {
-        p.vx = (p.vx / sp) * maxSp;
-        p.vy = (p.vy / sp) * maxSp;
-      }
-
-      // Wrap around edges.
+      // Wrap around the edges.
       if (p.x < 0) p.x = width;
-      if (p.x > width) p.x = 0;
+      else if (p.x > width) p.x = 0;
       if (p.y < 0) p.y = height;
-      if (p.y > height) p.y = 0;
+      else if (p.y > height) p.y = 0;
 
-      var alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
+      var alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(p.phase));
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
       ctx.fill();
     }
 
-    // Draw constellation links between nearby particles.
+    // --- Links: between nearby particles, and toward the cursor ---
     for (i = 0; i < particles.length; i++) {
       p = particles[i];
-      for (j = i + 1; j < particles.length; j++) {
+
+      for (var j = i + 1; j < particles.length; j++) {
         q = particles[j];
-        var dx = p.x - q.x;
-        var dy = p.y - q.y;
-        var d2 = dx * dx + dy * dy;
-        if (d2 < LINK_DIST * LINK_DIST) {
-          var dist = Math.sqrt(d2);
-          var opacity = (1 - dist / LINK_DIST) * 0.32;
+        var ldx = p.x - q.x;
+        var ldy = p.y - q.y;
+        var ld2 = ldx * ldx + ldy * ldy;
+        if (ld2 < LINK_DIST * LINK_DIST) {
+          var ldist = Math.sqrt(ld2);
+          var lop = (1 - ldist / LINK_DIST) * 0.32;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = 'rgba(147,197,253,' + opacity.toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(147,197,253,' + lop.toFixed(3) + ')';
           ctx.lineWidth = 0.6;
           ctx.stroke();
         }
       }
 
-      // Link particles near the cursor to the cursor itself.
+      // Lines from nearby stars to the cursor.
       if (mouse.active) {
         var mx = mouse.x - p.x;
         var my = mouse.y - p.y;
-        var md = mx * mx + my * my;
-        if (md < MOUSE_RADIUS * MOUSE_RADIUS) {
-          var mdist = Math.sqrt(md);
-          var mop = (1 - mdist / MOUSE_RADIUS) * 0.55;
+        var md2 = mx * mx + my * my;
+        if (md2 < MOUSE_RADIUS * MOUSE_RADIUS) {
+          var mdist = Math.sqrt(md2);
+          var mop = (1 - mdist / MOUSE_RADIUS) * 0.6;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(mouse.x, mouse.y);
@@ -133,6 +139,34 @@
           ctx.stroke();
         }
       }
+    }
+
+    // --- Shooting stars ---
+    if (Math.random() < 0.006) spawnShootingStar();
+
+    for (i = shootingStars.length - 1; i >= 0; i--) {
+      var s = shootingStars[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.life -= 0.015;
+
+      if (s.life <= 0) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
+
+      var tail = 9;
+      var tx = s.x - s.vx * tail;
+      var ty = s.y - s.vy * tail;
+      var grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+      grad.addColorStop(0, 'rgba(255,255,255,' + (0.9 * s.life).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(tx, ty);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
   }
 
@@ -149,16 +183,20 @@
   });
   window.addEventListener('mouseout', function () {
     mouse.active = false;
-    mouse.x = -9999;
-    mouse.y = -9999;
+  });
+
+  // Touch support (mobile / tablet).
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches.length) {
+      mouse.x = e.touches[0].clientX;
+      mouse.y = e.touches[0].clientY;
+      mouse.active = true;
+    }
+  }, { passive: true });
+  window.addEventListener('touchend', function () {
+    mouse.active = false;
   });
 
   resize();
-
-  if (reducedMotion) {
-    // Draw a single static starfield instead of animating.
-    draw();
-  } else {
-    requestAnimationFrame(frame);
-  }
+  requestAnimationFrame(frame);
 })();
