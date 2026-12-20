@@ -1,6 +1,7 @@
 import datetime
 import json
 import uuid
+from types import SimpleNamespace
 
 from py4web import action, request, redirect, URL, abort, response
 
@@ -106,7 +107,55 @@ def _create_order(order_type, credited_member_id, items, buyer_id=None):
 @action.uses("index.html", session, db, flash, navbar)
 def index():
     member = _current_member()
-    return dict(title="Home", member=member, logged_in=auth.is_logged_in)
+    products = db(db.product.is_active == True).select(limitby=(0, 4))  # noqa: E712
+    return dict(title="Home", member=member, logged_in=auth.is_logged_in, products=products)
+
+
+@action("top_earners", method=["GET"])
+@action.uses("top_earners.html", session, db, flash, navbar)
+def top_earners():
+    total = db.wallet_ledger.amount.sum()
+    rows = db(db.wallet_ledger.amount > 0).select(
+        db.wallet_ledger.member_id, total,
+        groupby=db.wallet_ledger.member_id,
+        orderby=~total,
+        limitby=(0, 12),
+    )
+    earners = []
+    position = 0
+    for r in rows:
+        member = db.member_profile(r.wallet_ledger.member_id)
+        if member:
+            position += 1
+            earners.append(SimpleNamespace(
+                position=position,
+                code=member.member_code,
+                name=member_name(member),
+                rank=member.rank,
+                earned=round(r[total], 2),
+            ))
+    return dict(title="Top Performers", earners=earners)
+
+
+@action("about", method=["GET"])
+@action.uses("about.html", session, db, flash, navbar)
+def about():
+    return dict(title="About Us")
+
+
+@action("contact", method=["GET", "POST"])
+@action.uses("contact.html", session, db, flash, navbar)
+def contact():
+    if request.method == "POST":
+        name = (request.params.get("name") or "").strip()
+        email = (request.params.get("email") or "").strip()
+        message = (request.params.get("message") or "").strip()
+        if name and email and message:
+            db.contact_message.insert(name=name, email=email, message=message)
+            db.commit()
+            flash.set("Thanks, %s! We'll get back to you soon." % name)
+            redirect(URL("contact"))
+    return dict(title="Contact Us")
 
 
 @action("shop", method=["GET", "POST"])

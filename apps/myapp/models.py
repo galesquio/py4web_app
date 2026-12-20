@@ -205,3 +205,15 @@ db.define_table(
     Field("details", "json", default=None),
     Field("created_on", "datetime", default=_now),
 )
+
+
+# ---------------------------------------------------------------------------
+# 10. contact_message — public "contact us" submissions
+# ---------------------------------------------------------------------------
+db.define_table(
+    "contact_message",
+    Field("name", "string"),
+    Field("email", "string"),
+    Field("message", "text"),
+    Field("created_on", "datetime", default=_now),
+)

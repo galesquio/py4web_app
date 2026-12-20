@@ -1,0 +1,25 @@
+[[extend 'layout.html']]
+
+<h2>Top Performers</h2>
+<p class="muted">Our highest-earning members, ranked by lifetime commissions — updated live
+from the wallet ledger.</p>
+
+[[if earners:]]
+<div class="card">
+  <table class="table leaderboard">
+    <tr><th>#</th><th>Member</th><th>Code</th><th>Rank</th><th>Total earned</th></tr>
+    [[for e in earners:]]
+    <tr class="[[='top' if e.position <= 3 else '']]">
+      <td class="pos-num">[[=e.position]]</td>
+      <td>[[=e.name]]</td>
+      <td class="code">[[=e.code]]</td>
+      <td><span class="badge [[='badge-gold' if e.rank in ('GOLD','PLATINUM') else 'badge-green']]">[[=e.rank]]</span></td>
+      <td class="earned">$[[=e.earned]]</td>
+    </tr>
+    [[pass]]
+  </table>
+</div>
+[[else:]]
+<div class="card"><p class="muted">No earnings yet — seed the demo data with
+<code>python seed_demo.py</code>, or check back after orders are placed.</p></div>
+[[pass]]

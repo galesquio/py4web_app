@@ -1,14 +1,38 @@
 [[extend 'layout.html']]
 
-<section class="hero hero-center">
-  <h1>Beauty Direct</h1>
-  <p class="lead">A member-based direct-selling platform for premium beauty products,
-  powered by a volume-based Hybrid Binary compensation plan.</p>
-  <p class="hero-links">
-    <a href="[[=URL('shop')]]">Shop retail</a>
-    <a href="[[=URL('register')]]">Become a member</a>
-    [[if logged_in:]]
-    <a href="[[=URL('dashboard')]]">Go to dashboard</a>
+<section class="hero-banner">
+  <div class="hero-banner-inner">
+    <h1>Beauty Direct</h1>
+    <p class="lead">Premium health, wellness &amp; skincare products, backed by a
+    transparent, <strong>volume-based</strong> compensation plan that rewards you
+    as your team grows.</p>
+    <p class="hero-links">
+      <a href="[[=URL('shop')]]" class="btn btn-primary">Shop products</a>
+      <a href="[[=URL('register')]]" class="btn btn-secondary">Become a member</a>
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Our Products</h2>
+  <div class="grid">
+    [[for product in products:]]
+    <div class="product-card card">
+      <h3>[[=product.name]]</h3>
+      <p class="muted">[[=product.description or '']]</p>
+      <div class="price">$[[=product.retail_price]] <span class="muted small">retail</span></div>
+      <a href="[[=URL('shop')]]" class="btn btn-outline btn-block">View details</a>
+    </div>
     [[pass]]
-  </p>
+  </div>
+  <p class="center"><a href="[[=URL('shop')]]">See all products &rarr;</a></p>
+</section>
+
+<section class="section about-teaser">
+  <h2 class="section-title">About Us</h2>
+  <p class="lead">Beauty Direct is a member-based direct-selling company producing
+  high-quality, FDA-approved health, wellness and skincare products — helping people
+  grow from ordinary to extraordinary through quality products and a revolutionary,
+  volume-based compensation system.</p>
+  <p><a href="[[=URL('about')]]" class="btn btn-secondary">Meet the team</a></p>
 </section>

@@ -175,3 +175,41 @@ input[readonly] { opacity: 0.8; }
 .inline-form select { width: auto; }
 
 footer { text-align: center; color: var(--text-muted); padding: 1.25rem; font-size: 0.85rem; }
+
+/* --- marketing homepage --- */
+.hero-banner {
+  position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 2rem;
+  padding: 4rem 2rem; text-align: center;
+  background:
+    radial-gradient(900px 500px at 20% 20%, rgba(122,162,247,0.35), transparent 60%),
+    radial-gradient(700px 500px at 85% 80%, rgba(236,72,153,0.25), transparent 60%),
+    linear-gradient(135deg, #1a2440 0%, #0b1020 100%);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.hero-banner-inner { max-width: 720px; margin: 0 auto; }
+.hero-banner h1 { font-size: 3rem; margin: 0 0 1rem; letter-spacing: -0.02em; }
+.hero-banner .lead { font-size: 1.15rem; margin: 0 0 1.5rem; }
+.hero-banner .hero-links { justify-content: center; }
+
+.section { margin: 2.5rem 0; }
+.section-title { text-align: center; margin-bottom: 1.5rem; }
+.center { text-align: center; }
+.about-teaser { text-align: center; max-width: 720px; margin-left: auto; margin-right: auto; }
+
+/* --- team --- */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.team-card { text-align: center; }
+.team-avatar {
+  width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 0.75rem;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #4f6df5, #7aa2f7); color: #fff;
+  font-weight: 700; font-size: 1.2rem;
+}
+.team-card h3 { margin: 0 0 0.2rem; }
+
+/* --- leaderboard --- */
+.leaderboard .pos-num { font-weight: 700; color: var(--text-muted); }
+.leaderboard .earned { font-weight: 700; color: var(--accent-strong); }
+.leaderboard tr.top td { background: rgba(122,162,247,0.08); }
+.leaderboard tr.top .pos-num { color: var(--gold); }
